@@ -1,3 +1,11 @@
+<a name="v1.61.0"></a>
+### v1.61.0 - 2026-10-03
+- `:gf` now removes all git information, including the git status filter
+- `:gs` now removes all git information when toggled off, and no longer changes the hidden files setting
+- a content search opened in the preview now shows the matching lines instead of the diff of a modified file
+- quiet exit instead of a panic when stdout is closed, eg `broot --help | head -1`
+- fix special paths pruned below second level - Thanks @VXNCXNX
+
 <a name="v1.60.2"></a>
 ### v1.60.2 - 2026-09-26
 - fix some combinations being wrongly interpreted for input on some terminals (eg shift-r with kitty keyboard protocol enabled on ghostty/mac was interpreted as just a 'r')
