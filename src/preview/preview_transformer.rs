@@ -1,6 +1,6 @@
 use {
     crate::{
-        errors::*,
+        conf::ConfError,
         path::path_has_ext,
         preview::PreviewMode,
     },
@@ -12,6 +12,7 @@ use {
             Hash,
             Hasher,
         },
+        io,
         path::{
             Path,
             PathBuf,
@@ -71,6 +72,9 @@ pub struct PreviewTransform {
     pub transformer_id: TransformerId,
     /// Path to the generated file
     pub output_path: PathBuf,
+    /// How the generated file is to be previewed, unless another
+    /// mode is explicitly requested
+    pub mode: PreviewMode,
 }
 
 impl PreviewTransformers {
@@ -104,6 +108,7 @@ impl PreviewTransformers {
             Ok(output_path) => Some(PreviewTransform {
                 transformer_id,
                 output_path,
+                mode: self.transformers[transformer_id.idx].mode,
             }),
             Err(e) => {
                 error!(
@@ -281,4 +286,22 @@ fn first_file_in_dir(dir: &Path) -> Result<Option<PathBuf>, PreviewTransformerEr
         }
     }
     Ok(None)
+}
+
+#[derive(thiserror::Error, Debug)]
+// Note: the error messages are markdown, rendered with termimad by [`ProgramError::report`] or in the status line
+pub enum PreviewTransformerError {
+    #[error("Invalid input")]
+    InvalidInput,
+    #[error("No output")]
+    NoOutput,
+    #[error("IO Error : {source}")]
+    Io {
+        #[from]
+        source: io::Error,
+    },
+    #[error("Process interrupted")]
+    ProcessInterrupted,
+    #[error("Execution failed with code {code}")]
+    ProcessFailed { code: i32 },
 }
